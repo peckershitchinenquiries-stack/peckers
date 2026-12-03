@@ -40,6 +40,21 @@ export default function LatestNewsCards({ news = [], onActiveIndexChange }) {
   // one card may play at a time, tracked here by card id.
   const [playingId, setPlayingId] = useState(null);
   const videoRefs = useRef({});
+  // Mirrors playingId for the slide effect below. That effect must not depend
+  // on the state value, or it would re-run and kill a clip the moment one
+  // starts; all it needs is which element to rewind.
+  const playingIdRef = useRef(null);
+
+  // Rewinding has to go through load(). Setting currentTime — even to 0 —
+  // counts as a seek, and a seek clears the element's internal "show poster"
+  // flag for good, after which the card paints the video's first frame
+  // instead of the Card Image from Sanity. load() puts that flag back.
+  const rewindToPoster = useCallback((el) => {
+    if (!el) return;
+    el.pause();
+    el.muted = true;
+    el.load();
+  }, []);
 
   const N = images.length;
 
@@ -50,16 +65,15 @@ export default function LatestNewsCards({ news = [], onActiveIndexChange }) {
   }, [centerIdx, onActiveIndexChange]);
 
   // Sliding away stops whatever was playing — otherwise a clip keeps talking
-  // from a card that has rotated off to the side.
+  // from a card that has rotated off to the side. Only the clip that was
+  // actually playing is touched; the idle cards are left alone so they keep
+  // showing their poster.
   useEffect(() => {
-    Object.values(videoRefs.current).forEach((el) => {
-      if (!el) return;
-      el.pause();
-      el.currentTime = 0;
-      el.muted = true;
-    });
+    if (playingIdRef.current === null) return;
+    rewindToPoster(videoRefs.current[playingIdRef.current]);
+    playingIdRef.current = null;
     setPlayingId(null);
-  }, [centerIdx]);
+  }, [centerIdx, rewindToPoster]);
 
   const playCard = useCallback((cardId) => {
     const el = videoRefs.current[cardId];
@@ -70,6 +84,7 @@ export default function LatestNewsCards({ news = [], onActiveIndexChange }) {
     el.volume = 1;
     const started = el.play();
     if (started?.catch) started.catch(() => { });
+    playingIdRef.current = cardId;
     setPlayingId(cardId);
   }, []);
 
@@ -237,7 +252,13 @@ export default function LatestNewsCards({ news = [], onActiveIndexChange }) {
                   preload="metadata"
                   controls={playingId === card.id}
                   controlsList="nodownload"
-                  onEnded={() => setPlayingId(null)}
+                  onEnded={() => {
+                    // Back to the poster rather than freezing on the clip's
+                    // last frame.
+                    playingIdRef.current = null;
+                    rewindToPoster(videoRefs.current[card.id]);
+                    setPlayingId(null);
+                  }}
                   aria-label={`${images[card.imageIndex].title || "Latest News"} | Peckers Chicken Hertfordshire`}
                   className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out ${playingId === card.id ? "" : "group-hover:scale-110"
                     }`}
