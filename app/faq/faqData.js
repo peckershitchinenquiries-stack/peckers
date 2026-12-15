@@ -105,7 +105,7 @@ export const faqData = [
         id: 16,
         question: "What are your opening hours?",
         answer:
-          "Peckers Hitchin: Open every day 12:00 PM – 10:00 PM.\nPeckers Stevenage: Monday to Thursday: 11:30 AM – 10:00 PM, Friday & Saturday: 11:30 AM – 11:00 PM, Sunday: 11:30 AM – 10:00 PM.",
+          "Peckers Hitchin: Open every day 11:30 AM – 10:00 PM.\nPeckers Stevenage: Monday to Thursday: 11:30 AM – 10:00 PM, Friday & Saturday: 11:30 AM – 11:00 PM, Sunday: 11:30 AM – 10:00 PM.",
       },
       {
         id: 17,

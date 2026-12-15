@@ -151,7 +151,7 @@ export default function LocationAddress({ location = "hitchin" }) {
                   {location.toLowerCase().includes("hitchin") &&
                     (data.hours === "Monday - Sunday" || !data.hours) ? (
                     <>
-                      Monday – Sunday: 12 PM - 10 PM
+                      Monday – Sunday: 11:30 AM - 10 PM
                     </>
                   ) : location.toLowerCase().includes("stevenage") ? (
                     <>
