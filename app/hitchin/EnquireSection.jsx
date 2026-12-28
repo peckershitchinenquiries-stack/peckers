@@ -3,6 +3,8 @@ import { useState } from "react";
 import CustomDatePicker from "./CustomDatePicker";
 import CustomTimePicker from "./CustomTimePicker";
 import CustomGuestCounter from "./CustomGuestCounter";
+import SpamGuard from "../components/SpamGuard";
+import { submitForm } from "../lib/submit-form";
 
 export default function EnquiriesSection({ location }) {
   const [formData, setFormData] = useState({
@@ -55,6 +57,7 @@ export default function EnquiriesSection({ location }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
     if (!formData.name.trim() || !formData.phone) {
       setError("Please provide your name and phone number.");
       return;
@@ -94,66 +97,16 @@ export default function EnquiriesSection({ location }) {
     setIsSubmitting(true);
     setError(null);
 
-    const emailTargets = {
-      hitchin: process.env.NEXT_PUBLIC_FORMSUBMIT_EMAIL_HITCHIN,
-      stevenage: process.env.NEXT_PUBLIC_FORMSUBMIT_EMAIL_STEVENAGE,
-    };
-    const emailTarget = emailTargets[location?.toLowerCase()];
-    const sheetUrls = {
-      hitchin: process.env.NEXT_PUBLIC_GOOGLE_SHEET_URL_HITCHIN,
-      stevenage: process.env.NEXT_PUBLIC_GOOGLE_SHEET_URL_STEVENAGE,
-    };
-    const sheetUrl = sheetUrls[location?.toLowerCase()];
-
     try {
-      // 1. Google Sheets Submission
-      if (sheetUrl) {
-        await fetch(sheetUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            Date: new Date().toLocaleString(),
-            Location: location,
-            Name: formData.name,
-            Phone: formData.phone,
-            Guests: formData.guests,
-            EventDate: formData.date,
-            EventTime: formData.time,
-            Details: formData.details,
-          }),
-        });
-      } else {
-        console.warn(
-          "Google Sheet URL for this location is not configured in .env.",
-        );
-      }
-
-      // 2. FormSubmit (Email) Submission
-      if (emailTarget) {
-        await fetch(`https://formsubmit.co/ajax/${emailTarget}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            ...formData,
-            Location: location,
-            _subject: `New Event Enquiry - ${location}`,
-            _captcha: "false",
-          }),
-        });
-      } else {
-        console.warn(
-          `FormSubmit email for ${location} is not configured in .env.`,
-        );
-      }
-
+      await submitForm(
+        "/api/forms/enquiry",
+        form,
+        { ...formData, location },
+        "Failed to send inquiry. Please try again or call us directly.",
+      );
       setSubmitted(true);
     } catch (err) {
-      console.error("Submission error:", err);
-      setError("Failed to send inquiry. Please try again or call us directly.");
+      setError(err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -372,6 +325,8 @@ export default function EnquiriesSection({ location }) {
                 className="bg-[#111111] border font-extralight text-[4vw] md:text-[16px] lg:text-[1.2vw] border-[#1F2937] rounded-[2vw] md:rounded-xl px-[4vw] md:px-6 py-[3vw] md:py-4 text-white placeholder-white/40 resize-none focus:outline-none disabled:opacity-50"
               />
             </div>
+
+            <SpamGuard />
 
             {/* BUTTON AND ERROR */}
             <div className="mt-[4vw] md:mt-[2vw] flex flex-col gap-4">

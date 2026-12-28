@@ -1,6 +1,22 @@
 import { NextResponse } from "next/server";
+import { getClientIp, rateLimit } from "../../lib/server/request-guard";
 
-export async function GET() {
+// Reuse Google's answer for 10 minutes, so visitors (or bots) can't run up the
+// bill. Kept short because Google's terms limit how long reviews may be stored.
+const REVIEWS_CACHE_SECONDS = 600;
+
+export async function GET(request) {
+  const retryAfter = rateLimit(`reviews:${getClientIp(request)}`, {
+    limit: 30,
+    windowMs: 60 * 1000,
+  });
+  if (retryAfter) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } },
+    );
+  }
+
   const apiKey = process.env.GOOGLE_MAPS_API_KEY;
   const placeIds = [
     "ChIJVVweuNo1dkgRi-IfLyhtgyU", // Hitchin Peckers
@@ -8,14 +24,23 @@ export async function GET() {
   ];
 
   if (!apiKey) {
-    return NextResponse.json({ error: "API Key not found" }, { status: 500 });
+    console.error("GOOGLE_MAPS_API_KEY is not set");
+    return NextResponse.json({ error: "Reviews are unavailable" }, { status: 500 });
   }
 
   try {
     const fetchReviews = async (placeId) => {
       // Places API (New) endpoint
-      const url = `https://places.googleapis.com/v1/places/${placeId}?fields=reviews,rating,userRatingCount,displayName&key=${apiKey}`;
-      const response = await fetch(url);
+      const url = `https://places.googleapis.com/v1/places/${placeId}`;
+      const response = await fetch(url, {
+        // Sent as headers so the key never ends up in a logged URL.
+        headers: {
+          "X-Goog-Api-Key": apiKey,
+          "X-Goog-FieldMask": "reviews,rating,userRatingCount,displayName",
+        },
+        next: { revalidate: REVIEWS_CACHE_SECONDS },
+        signal: AbortSignal.timeout(10_000),
+      });
       const data = await response.json();
 
       if (data.error) {

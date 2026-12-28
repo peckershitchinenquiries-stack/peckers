@@ -15,7 +15,7 @@ const BRAND = {
         "https://www.tiktok.com/@peckers_chicken",
         "https://www.facebook.com/peckerschicken",
     ],
-    logo: `${SEO_CONFIG.baseUrl}/Peckers Logo 1 [Vectorized].svg`,
+    logo: `${SEO_CONFIG.baseUrl}/Peckers%20Logo%201%20%5BVectorized%5D.svg`,
 };
 
 const LOCATIONS = {
@@ -24,7 +24,7 @@ const LOCATIONS = {
         "@id": `${SEO_CONFIG.baseUrl}/hitchin#restaurant`,
         name: "Peckers Hitchin",
         url: `${SEO_CONFIG.baseUrl}/hitchin`,
-        image: `${SEO_CONFIG.baseUrl}/Peckers Logo 1 [Vectorized].svg`,
+        image: `${SEO_CONFIG.baseUrl}/Peckers%20Logo%201%20%5BVectorized%5D.svg`,
         priceRange: "££",
         servesCuisine: ["Fried Chicken", "Grilled Chicken", "Peri-Peri", "Burgers"],
         address: {
@@ -48,7 +48,7 @@ const LOCATIONS = {
         "@id": `${SEO_CONFIG.baseUrl}/stevenage#restaurant`,
         name: "Peckers Stevenage",
         url: `${SEO_CONFIG.baseUrl}/stevenage`,
-        image: `${SEO_CONFIG.baseUrl}/Peckers Logo 1 [Vectorized].svg`,
+        image: `${SEO_CONFIG.baseUrl}/Peckers%20Logo%201%20%5BVectorized%5D.svg`,
         priceRange: "££",
         servesCuisine: ["Fried Chicken", "Grilled Chicken", "Peri-Peri", "Burgers"],
         address: {

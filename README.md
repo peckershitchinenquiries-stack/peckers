@@ -20,6 +20,21 @@ You can start editing the page by modifying `app/page.js`. The page auto-updates
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Form spam protection
+
+The enquiry, careers and "suggest a city" forms post to `app/api/forms/*`, which
+checks each message, limits repeat attempts and then sends it on.
+
+To also switch on the Cloudflare Turnstile spam check, create a free Turnstile
+widget in Cloudflare and set both of these where the site is hosted, then redeploy:
+
+```
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+```
+
+Allowed third-party scripts, embeds and APIs are listed in `next.config.mjs`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

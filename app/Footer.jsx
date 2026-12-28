@@ -135,7 +135,7 @@ const Footer = ({ preloadedData = null }) => {
             {/* Logo (mobile, left-aligned, not circular) */}
             <div className="relative w-[40vw] h-20">
               <Image
-                src="/Peckers Logo 1 [Vectorized].svg"
+                src="/Peckers%20Logo%201%20%5BVectorized%5D.svg"
                 alt="Peckers Logo"
                 fill
                 className="object-contain object-left"
@@ -153,7 +153,7 @@ const Footer = ({ preloadedData = null }) => {
           {/* ── DESKTOP (md+): original full-size logo + multi-line text ── */}
           <div className="hidden md:flex items-center mb-[3vw] lg:mb-[2vw] xl:mb-0 relative md:w-[35vw] lg:w-[20vw] xl:w-[16vw] h-24 -ml-[1.5vw] lg:-ml-[1vw] xl:-ml-[0.8vw]">
             <Image
-              src="/Peckers Logo 1 [Vectorized].svg"
+              src="/Peckers%20Logo%201%20%5BVectorized%5D.svg"
               alt="Peckers Logo"
               fill
               className="object-contain object-left md:mr-3"
@@ -424,7 +424,7 @@ const Footer = ({ preloadedData = null }) => {
         <div className="w-full flex justify-center items-center py-2 md:py-4 bg-black">
           <div className="relative max-w-[100%] w-full h-80 md:h-[45vw] lg:h-[35vw] xl:h-[28vw]">
             <Image
-              src="/Peckers Logo 1 [Vectorized].svg"
+              src="/Peckers%20Logo%201%20%5BVectorized%5D.svg"
               alt="Peckers Logo"
               fill
               className="object-contain"

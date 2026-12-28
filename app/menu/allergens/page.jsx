@@ -90,7 +90,7 @@ export default function AllergensPage() {
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
           </Link>
-          <img src="/Peckers Logo 1 [Vectorized].svg" alt="Peckers Logo" className="h-6 w-auto" />
+          <img src="/Peckers%20Logo%201%20%5BVectorized%5D.svg" alt="Peckers Logo" className="h-6 w-auto" />
           {isUnlocked && (
             <button onClick={() => setIsUnlocked(false)} className="text-[#F2DF0D] font-mono text-[9px] uppercase tracking-widest font-bold">
               Lock
@@ -176,7 +176,7 @@ export default function AllergensPage() {
 
             <div className="flex flex-col items-start whitespace-nowrap">
               <img
-                src="/Peckers Logo 1 [Vectorized].svg"
+                src="/Peckers%20Logo%201%20%5BVectorized%5D.svg"
                 alt="Peckers Logo"
                 className="lg:h-[4.2vw] w-auto object-contain mb-8"
               />

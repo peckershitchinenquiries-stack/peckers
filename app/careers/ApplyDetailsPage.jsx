@@ -1,6 +1,8 @@
 "use client";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
+import SpamGuard from "../components/SpamGuard";
+import { submitForm } from "../lib/submit-form";
 
 export default function ApplyDetailsPage({ initialData }) {
   const [formData, setFormData] = useState({
@@ -18,6 +20,7 @@ export default function ApplyDetailsPage({ initialData }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
     if (!formData.name || !formData.email || !formData.story) {
       setError("PLEASE FILL IN ALL FIELDS.");
       return;
@@ -26,42 +29,16 @@ export default function ApplyDetailsPage({ initialData }) {
     setIsSubmitting(true);
     setError(null);
 
-    const emailTarget = process.env.NEXT_PUBLIC_FORMSUBMIT_EMAIL_CAREERS;
-
-    if (!emailTarget) {
-      console.error("NEXT_PUBLIC_FORMSUBMIT_EMAIL_CAREERS IS NOT DEFINED");
-      setError("CONFIGURATION ERROR. PLEASE TRY AGAIN LATER.");
-      setIsSubmitting(false);
-      return;
-    }
-
     try {
-      const response = await fetch(
-        `https://formsubmit.co/ajax/${emailTarget}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            Name: formData.name,
-            Email: formData.email,
-            Story: formData.story,
-            _subject: "NEW CAREER APPLICATION - PECKERS",
-            _captcha: "false",
-          }),
-        },
+      await submitForm(
+        "/api/forms/careers",
+        form,
+        formData,
+        "FAILED TO SEND. PLEASE TRY AGAIN.",
       );
-
-      if (response.ok) {
-        setSubmitted(true);
-      } else {
-        throw new Error("FAILED TO SUBMIT");
-      }
+      setSubmitted(true);
     } catch (err) {
-      console.error("SUBMISSION ERROR:", err);
-      setError("FAILED TO SEND. PLEASE TRY AGAIN.");
+      setError(err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -107,6 +84,7 @@ export default function ApplyDetailsPage({ initialData }) {
                   onChange={handleChange}
                   disabled={isSubmitting}
                   placeholder="YOUR NAME"
+                  maxLength={100}
                   required
                   className="w-full font-mono bg-[#000000] border border-gray-700 rounded-[2vw] md:rounded-lg px-[4vw] md:px-[2vw] lg:px-[1.2vw] py-[2vh] text-gray-300 outline-none text-[4vw] md:text-[2.2vw] lg:text-base disabled:opacity-50"
                 />
@@ -123,6 +101,7 @@ export default function ApplyDetailsPage({ initialData }) {
                   onChange={handleChange}
                   disabled={isSubmitting}
                   placeholder="YOUR@EMAIL.COM"
+                  maxLength={254}
                   required
                   className="w-full font-mono bg-[#000000] border border-gray-700 rounded-[2vw] md:rounded-lg px-[4vw] md:px-[2vw] lg:px-[1.2vw] py-[2vh] text-gray-300 outline-none text-[4vw] md:text-[2.2vw] lg:text-base disabled:opacity-50"
                 />
@@ -140,11 +119,14 @@ export default function ApplyDetailsPage({ initialData }) {
                 onChange={handleChange}
                 disabled={isSubmitting}
                 rows="5"
+                maxLength={3000}
                 placeholder="WHY PECKERS? WHAT'S YOUR STORY?"
                 required
                 className="w-full font-mono bg-[#000000] border border-gray-700 rounded-[2vw] md:rounded-lg px-[4vw] md:px-[2vw] lg:px-[1.2vw] py-[2vh] text-gray-300 outline-none resize-none text-[4vw] md:text-[2.2vw] lg:text-base disabled:opacity-50"
               ></textarea>
             </div>
+
+            <SpamGuard />
 
             {/* Button and Error */}
             <div className="flex flex-col gap-4">

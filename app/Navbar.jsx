@@ -106,7 +106,7 @@ export default function Navbar({ preloadedSettings = null }) {
             }`}
         >
           <Image
-            src="/Peckers Logo 1 [Vectorized].svg"
+            src="/Peckers%20Logo%201%20%5BVectorized%5D.svg"
             alt="Peckers Logo"
             fill
             className="object-contain z-[2]"

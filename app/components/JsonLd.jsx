@@ -1,3 +1,7 @@
+// JSON.stringify leaves "<" alone, so CMS text containing "</script>" could
+// close the tag and run as code. The escaped form means the same thing in JSON.
+const toSafeJson = (item) => JSON.stringify(item).replace(/</g, "\\u003c");
+
 /**
  * Renders one or more JSON-LD blocks. Pass either a single object or an array.
  */
@@ -11,7 +15,7 @@ export default function JsonLd({ data }) {
                     <script
                         key={i}
                         type="application/ld+json"
-                        dangerouslySetInnerHTML={{ __html: JSON.stringify(item) }}
+                        dangerouslySetInnerHTML={{ __html: toSafeJson(item) }}
                     />
                 ) : null,
             )}

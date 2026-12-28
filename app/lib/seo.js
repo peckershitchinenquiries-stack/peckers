@@ -13,7 +13,7 @@ export const SEO_CONFIG = {
   defaultDescription:
     "Premium grilled and fried chicken in Hertfordshire. Peckers serves fresh peri-peri chicken, gourmet burgers, crispy wings, and signature sides in Stevenage and Hitchin.",
   baseUrl: "https://www.peckerschicken.co.uk",
-  defaultImage: "/Peckers Logo 1 [Vectorized].svg",
+  defaultImage: "/Peckers%20Logo%201%20%5BVectorized%5D.svg",
   twitterHandle: "@peckerschicken",
 };
 

@@ -1,0 +1,14 @@
+# Weekly pull requests for package updates. Security fixes can arrive sooner once
+# "Dependabot security updates" is switched on in the GitHub repository settings.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"

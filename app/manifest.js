@@ -16,7 +16,7 @@ export default function manifest() {
         icons: [
             { src: "/favicon.ico", sizes: "any", type: "image/x-icon" },
             {
-                src: "/Peckers Logo 1 [Vectorized].svg",
+                src: "/Peckers%20Logo%201%20%5BVectorized%5D.svg",
                 sizes: "any",
                 type: "image/svg+xml",
                 purpose: "any maskable",

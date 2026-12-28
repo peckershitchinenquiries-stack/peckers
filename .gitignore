@@ -41,3 +41,18 @@ yarn-error.log*
 next-env.d.ts
 CLAUDE.md
 POPUP_BANNER_PLAN.md
+
+# generated output, logs and old scratch copies
+/dist/
+/.sanity/
+/tmp/
+*.log
+/.git_log.txt
+/git-log.txt
+/build_output*.txt
+/lint_output.txt
+/navbar_prev.jsx
+/old_navbar.jsx
+
+# internal: lists open security weaknesses
+/Peckers-Security-Summary.pdf

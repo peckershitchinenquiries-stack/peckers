@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { urlFor } from "../../sanity/lib/image";
+import SpamGuard from "../components/SpamGuard";
+import { submitForm } from "../lib/submit-form";
 
 export default function JourneyIntroSection({ initialData = null }) {
     const [suggestion, setSuggestion] = useState("");
@@ -12,40 +14,23 @@ export default function JourneyIntroSection({ initialData = null }) {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        const form = e.currentTarget;
         if (!suggestion.trim()) return;
 
         setIsSubmitting(true);
         setError(null);
 
-        const sheetUrl = process.env.NEXT_PUBLIC_GOOGLE_SHEET_URL;
-
-        if (!sheetUrl) {
-            console.error("NEXT_PUBLIC_GOOGLE_SHEET_URL IS NOT DEFINED");
-            setError("CONFIGURATION ERROR.");
-            setIsSubmitting(false);
-            return;
-        }
-
         try {
-            await fetch(sheetUrl, {
-                method: "POST",
-                mode: "no-cors",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    Location: "Suggest a city... (The Journey)",
-                    town: suggestion,
-                    Date: new Date().toLocaleString()
-                })
-            });
-
-            // Since it's no-cors, we assume success
+            await submitForm(
+                "/api/forms/suggest-city",
+                form,
+                { town: suggestion },
+                "FAILED TO SEND.",
+            );
             setSubmitted(true);
             setSuggestion("");
         } catch (err) {
-            console.error("SUBMISSION ERROR:", err);
-            setError("FAILED TO SEND.");
+            setError(err.message);
         } finally {
             setIsSubmitting(false);
         }
@@ -219,9 +204,12 @@ export default function JourneyIntroSection({ initialData = null }) {
                                                     value={suggestion}
                                                     onChange={(e) => setSuggestion(e.target.value)}
                                                     disabled={isSubmitting}
+                                                    maxLength={100}
                                                     placeholder={data.whereNextPlaceholder || "Suggest a city..."}
                                                     className="w-full py-[.6vw] bg-black border border-[#2a2f3a] font-mono text-[0.7vw] text-white placeholder:text-white/40 px-[0.9vw] focus:outline-none disabled:opacity-50"
                                                 />
+
+                                                <SpamGuard />
 
                                                 <button
                                                     type="submit"
@@ -382,9 +370,12 @@ export default function JourneyIntroSection({ initialData = null }) {
                                                     value={suggestion}
                                                     onChange={(e) => setSuggestion(e.target.value)}
                                                     disabled={isSubmitting}
+                                                    maxLength={100}
                                                     placeholder={data.whereNextPlaceholder || "Suggest a city..."}
                                                     className="bg-black border border-[#333] p-3 rounded-lg text-white focus:outline-none focus:border-[#FFD700] text-sm disabled:opacity-50"
                                                 />
+
+                                                <SpamGuard />
 
                                                 <button
                                                     type="submit"
