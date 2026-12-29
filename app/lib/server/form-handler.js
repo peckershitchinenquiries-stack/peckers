@@ -12,7 +12,9 @@ import {
 } from "./request-guard";
 
 const UPSTREAM_TIMEOUT_MS = 10_000;
-const RATE_LIMIT = { limit: 5, windowMs: 10 * 60 * 1000 };
+// Per form and per IP address. Several customers can share one address (mobile
+// networks, offices), so this leaves room for more than one of them.
+const RATE_LIMIT = { limit: 10, windowMs: 10 * 60 * 1000 };
 
 const fail = (error, status, headers) =>
   NextResponse.json({ error }, { status, headers });
@@ -58,16 +60,6 @@ export function createFormHandler({ name, validate, deliver, failureMessage }) {
   return async function POST(request) {
     if (!isSameOrigin(request)) return fail("Request not allowed.", 403);
 
-    const ip = getClientIp(request);
-    const retryAfter = rateLimit(`form:${name}:${ip}`, RATE_LIMIT);
-    if (retryAfter) {
-      return fail(
-        "Too many attempts. Please wait a few minutes and try again.",
-        429,
-        { "Retry-After": String(retryAfter) },
-      );
-    }
-
     const body = await readJsonBody(request);
     if (!body) return fail("Invalid request.", 400);
 
@@ -77,6 +69,18 @@ export function createFormHandler({ name, validate, deliver, failureMessage }) {
 
     const { data, error } = validate(body);
     if (error) return fail(error, 400);
+
+    // Counted only once the details are valid, so a customer correcting a
+    // mistake is never locked out. Before Turnstile, so those calls are capped.
+    const ip = getClientIp(request);
+    const retryAfter = rateLimit(`form:${name}:${ip}`, RATE_LIMIT);
+    if (retryAfter) {
+      return fail(
+        "Too many attempts. Please wait a few minutes and try again.",
+        429,
+        { "Retry-After": String(retryAfter) },
+      );
+    }
 
     if (!(await passesTurnstile(body.turnstileToken, ip))) {
       return fail("Spam check failed. Please try again.", 403);
