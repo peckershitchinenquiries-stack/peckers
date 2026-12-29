@@ -5,16 +5,14 @@ export const POST = createFormHandler({
   name: "careers",
   validate: validateCareers,
   failureMessage: "FAILED TO SEND. PLEASE TRY AGAIN.",
-  deliver: (data, request) =>
-    sendEmail(
-      process.env.FORMSUBMIT_EMAIL_CAREERS ||
+  deliver: (data) =>
+    sendEmail({
+      to:
+        process.env.FORMSUBMIT_EMAIL_CAREERS ||
         process.env.NEXT_PUBLIC_FORMSUBMIT_EMAIL_CAREERS,
-      {
-        Name: data.name,
-        Email: data.email,
-        Story: data.story,
-        _subject: "NEW CAREER APPLICATION - PECKERS",
-      },
-      request,
-    ),
+      subject: "NEW CAREER APPLICATION - PECKERS",
+      fields: { Name: data.name, Email: data.email, Story: data.story },
+      // Lets staff answer the applicant by pressing Reply.
+      replyTo: data.email,
+    }),
 });

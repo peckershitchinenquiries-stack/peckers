@@ -1,6 +1,6 @@
 /**
  * Everything the public form routes share: abuse checks first, then validation,
- * then delivery to FormSubmit (email) and Google Sheets. Server-only.
+ * then delivery through Resend (email) and Google Sheets. Server-only.
  */
 
 import { NextResponse } from "next/server";
@@ -12,6 +12,8 @@ import {
 } from "./request-guard";
 
 const UPSTREAM_TIMEOUT_MS = 10_000;
+// The domain must be verified in Resend. The address doesn't need an inbox.
+const EMAIL_FROM = "Peckers Website <website@peckerschicken.co.uk>";
 // Per form and per IP address. Several customers can share one address (mobile
 // networks, offices), so this leaves room for more than one of them.
 const RATE_LIMIT = { limit: 10, windowMs: 10 * 60 * 1000 };
@@ -54,7 +56,7 @@ async function passesTurnstile(token, ip) {
  * Builds a POST route handler.
  *
  * `validate(body)` returns { data } or { error }.
- * `deliver(data, request)` resolves to true once the message is safely sent.
+ * `deliver(data)` resolves to true once the message is safely sent.
  */
 export function createFormHandler({ name, validate, deliver, failureMessage }) {
   return async function POST(request) {
@@ -86,47 +88,54 @@ export function createFormHandler({ name, validate, deliver, failureMessage }) {
       return fail("Spam check failed. Please try again.", 403);
     }
 
-    const delivered = await deliver(data, request);
+    const delivered = await deliver(data);
     return delivered
       ? NextResponse.json({ ok: true })
       : fail(failureMessage, 502);
   };
 }
 
-/** Sends an email through FormSubmit. Resolves to true only if it accepted it. */
-export async function sendEmail(recipient, fields, request) {
-  if (!recipient) {
-    console.error("[forms] No recipient email is configured for this form.");
+/**
+ * Sends an email through Resend. `fields` is a { label: value } object, listed
+ * in the message in that order. Resolves to true only if Resend accepted it.
+ */
+export async function sendEmail({ to, subject, fields, replyTo }) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey || !to) {
+    console.error(
+      `[forms] Email not sent: ${apiKey ? "no recipient is configured for this form" : "RESEND_API_KEY is not set"}.`,
+    );
     return false;
   }
-  // FormSubmit only accepts posts that appear to come from a web page, so pass
-  // on the same details the visitor's browser used to send it directly.
-  const origin = request.headers.get("origin");
   try {
-    const response = await fetch(
-      `https://formsubmit.co/ajax/${recipient}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          Origin: origin,
-          Referer: `${origin}/`,
-          "User-Agent": request.headers.get("user-agent") || "Mozilla/5.0",
-        },
-        body: JSON.stringify({ ...fields, _captcha: "false" }),
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        // Resend refuses requests that have no User-Agent.
+        "User-Agent": "peckers-website/1.0",
       },
-    );
+      body: JSON.stringify({
+        from: EMAIL_FROM,
+        to: [to],
+        subject,
+        // Plain text, so nothing a visitor types can act as HTML.
+        text: Object.entries(fields)
+          .map(([label, value]) => `${label}: ${value || "Not given"}`)
+          .join("\n"),
+        ...(replyTo && { reply_to: replyTo }),
+      }),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    });
+    if (response.ok) return true;
     const result = await response.json().catch(() => null);
-    // FormSubmit can answer 200 with success: "false".
-    if (response.ok && String(result?.success) === "true") return true;
     console.error(
-      `[forms] FormSubmit refused the message (${response.status}):`,
+      `[forms] Resend refused the message (${response.status}):`,
       result?.message || "no reason given",
     );
   } catch (error) {
-    console.error("[forms] FormSubmit request failed:", error.message);
+    console.error("[forms] Resend request failed:", error.message);
   }
   return false;
 }

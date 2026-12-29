@@ -64,7 +64,7 @@ export default function PrivacyPage() {
             <h2 className="text-2xl font-bold text-white mb-4 uppercase tracking-wider">4. Who We Share It With</h2>
             <p>We use trusted service providers to run our website. They handle data on our behalf or when you use their features:</p>
             <ul className="list-disc pl-6 mt-4 space-y-2">
-              <li>FormSubmit, which delivers enquiries and job applications to our inbox.</li>
+              <li>Resend, which delivers enquiries and job applications to our inbox.</li>
               <li>Google Sheets, where we keep a record of event enquiries and location suggestions.</li>
               <li>Google Analytics, which stores cookies only if you accept them.</li>
               <li>Google Maps, which shows our restaurant locations.</li>

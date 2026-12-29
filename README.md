@@ -25,6 +25,13 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 The enquiry, careers and "suggest a city" forms post to `app/api/forms/*`, which
 checks each message, limits repeat attempts and then sends it on.
 
+Enquiries and job applications are emailed through [Resend](https://resend.com)
+from `peckerschicken.co.uk`, which needs this set where the site is hosted:
+
+```
+RESEND_API_KEY=
+```
+
 To also switch on the Cloudflare Turnstile spam check, create a free Turnstile
 widget in Cloudflare and set both of these where the site is hosted, then redeploy:
 
