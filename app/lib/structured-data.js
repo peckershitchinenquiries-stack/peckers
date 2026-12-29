@@ -217,3 +217,64 @@ export function faqSchema(items) {
         })),
     };
 }
+
+const escapeHtml = (text) =>
+    String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+const htmlList = (heading, items) =>
+    `<p><strong>${escapeHtml(heading)}</strong></p><ul>${items
+        .map((item) => `<li>${escapeHtml(item)}</li>`)
+        .join("")}</ul>`;
+
+/**
+ * JobPosting schema for one job from app/lib/jobs.js. This is what lets the
+ * job appear in Google's job search results.
+ */
+export function jobPostingSchema(job) {
+    return {
+        "@context": "https://schema.org",
+        "@type": "JobPosting",
+        title: job.title,
+        // Google expects the full advert here, as HTML.
+        description: [
+            `<p>${escapeHtml(job.intro)}</p>`,
+            htmlList("What you’ll do", job.responsibilities),
+            htmlList("What you’ll bring", job.requirements),
+            htmlList("What you’ll get", job.benefits),
+        ].join(""),
+        url: `${SEO_CONFIG.baseUrl}/careers/${job.slug}`,
+        datePosted: job.datePosted,
+        ...(job.closingDate && { validThrough: `${job.closingDate}T23:59:59` }),
+        employmentType: "FULL_TIME",
+        directApply: true,
+        hiringOrganization: {
+            "@type": "Organization",
+            name: BRAND.name,
+            sameAs: SEO_CONFIG.baseUrl,
+            logo: BRAND.logo,
+        },
+        jobLocation: job.towns.map((town) => ({
+            "@type": "Place",
+            address: {
+                "@type": "PostalAddress",
+                addressLocality: town,
+                addressRegion: "Hertfordshire",
+                addressCountry: "GB",
+            },
+        })),
+        baseSalary: {
+            "@type": "MonetaryAmount",
+            currency: "GBP",
+            value: {
+                "@type": "QuantitativeValue",
+                minValue: job.salaryMin,
+                maxValue: job.salaryMax,
+                unitText: "YEAR",
+            },
+        },
+    };
+}

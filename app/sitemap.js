@@ -1,4 +1,5 @@
 import { SEO_CONFIG } from "./lib/seo";
+import { getOpenJobs } from "./lib/jobs";
 
 const BASE_URL = SEO_CONFIG.baseUrl;
 
@@ -54,5 +55,12 @@ export default function sitemap() {
         priority: 0.7,
     }));
 
-    return [...staticEntries, ...menuEntries];
+    const jobEntries = getOpenJobs().map((job) => ({
+        url: `${BASE_URL}/careers/${job.slug}`,
+        lastModified: new Date(job.datePosted),
+        changeFrequency: "weekly",
+        priority: 0.7,
+    }));
+
+    return [...staticEntries, ...menuEntries, ...jobEntries];
 }

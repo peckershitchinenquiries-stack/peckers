@@ -55,21 +55,29 @@ async function passesTurnstile(token, ip) {
 /**
  * Builds a POST route handler.
  *
- * `validate(body)` returns { data } or { error }.
+ * `validate(body)` returns (or resolves to) { data } or { error }.
  * `deliver(data)` resolves to true once the message is safely sent.
+ * `readBody(request)` parses the request; JSON by default. Pass one for forms
+ * that upload a file.
  */
-export function createFormHandler({ name, validate, deliver, failureMessage }) {
+export function createFormHandler({
+  name,
+  validate,
+  deliver,
+  failureMessage,
+  readBody = readJsonBody,
+}) {
   return async function POST(request) {
     if (!isSameOrigin(request)) return fail("Request not allowed.", 403);
 
-    const body = await readJsonBody(request);
+    const body = await readBody(request);
     if (!body) return fail("Invalid request.", 400);
 
     // Honeypot: people never see this field. Answer as if it worked so a bot
     // has nothing to learn from.
     if (body.trap) return NextResponse.json({ ok: true });
 
-    const { data, error } = validate(body);
+    const { data, error } = await validate(body);
     if (error) return fail(error, 400);
 
     // Counted only once the details are valid, so a customer correcting a
@@ -96,12 +104,24 @@ export function createFormHandler({ name, validate, deliver, failureMessage }) {
 }
 
 /**
- * Sends an email through Resend. `fields` is a { label: value } object, listed
- * in the message in that order. Resolves to true only if Resend accepted it.
+ * Sends an email through Resend. `to` is one address or a list of them.
+ * `fields` is a { label: value } object, listed in the message in that order.
+ * `attachments` is an optional list of { filename, content } with the content
+ * as base64. `apiKey` and `from` let one form send through a different Resend
+ * account; they default to RESEND_API_KEY and the main website address.
+ * Resolves to true only if Resend accepted it.
  */
-export async function sendEmail({ to, subject, fields, replyTo }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey || !to) {
+export async function sendEmail({
+  to,
+  subject,
+  fields,
+  replyTo,
+  attachments,
+  apiKey = process.env.RESEND_API_KEY,
+  from = EMAIL_FROM,
+}) {
+  const recipients = (Array.isArray(to) ? to : [to]).filter(Boolean);
+  if (!apiKey || recipients.length === 0) {
     console.error(
       `[forms] Email not sent: ${apiKey ? "no recipient is configured for this form" : "RESEND_API_KEY is not set"}.`,
     );
@@ -117,14 +137,15 @@ export async function sendEmail({ to, subject, fields, replyTo }) {
         "User-Agent": "peckers-website/1.0",
       },
       body: JSON.stringify({
-        from: EMAIL_FROM,
-        to: [to],
+        from,
+        to: recipients,
         subject,
         // Plain text, so nothing a visitor types can act as HTML.
         text: Object.entries(fields)
           .map(([label, value]) => `${label}: ${value || "Not given"}`)
           .join("\n"),
         ...(replyTo && { reply_to: replyTo }),
+        ...(attachments?.length && { attachments }),
       }),
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });

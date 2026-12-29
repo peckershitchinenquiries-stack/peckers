@@ -11,6 +11,7 @@ import Navbar from "./Navbar";
 import ConditionalFooter from "./ConditionalFooter";
 import CookieConsent from "./components/CookieConsent";
 import PromoPopup from "./components/PromoPopup";
+import HiringBar from "./components/HiringBar";
 
 export default function ClientWrapper({ children, preloadedSettings, preloadedFooter }) {
   const pathname = usePathname();
@@ -67,6 +68,12 @@ export default function ClientWrapper({ children, preloadedSettings, preloadedFo
 
   const isHome = pathname === "/" || pathname === "/home" || pathname === "/home/";
   const isStudio = pathname?.startsWith("/studio");
+  // Not on the careers pages, where the jobs already are, nor on the two pages
+  // built to fill exactly one screen.
+  const showHiringBar =
+    !pathname.startsWith("/careers") &&
+    pathname !== "/house-made-sauces" &&
+    pathname !== "/menu/allergens";
 
   if (isStudio) {
     return <>{children}</>;
@@ -89,6 +96,7 @@ export default function ClientWrapper({ children, preloadedSettings, preloadedFo
         transition={{ duration: isPageLoading ? 0 : 0.4 }}
         className={pathname === "/house-made-sauces" ? "h-[100dvh] overflow-hidden flex flex-col" : ""}
       >
+        {showHiringBar && <HiringBar />}
         <Navbar preloadedSettings={preloadedSettings} />
         {pathname === "/house-made-sauces" || pathname === "/menu/allergens" ? (
           <div

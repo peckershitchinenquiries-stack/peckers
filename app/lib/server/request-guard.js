@@ -64,8 +64,8 @@ export function isSameOrigin(request) {
   }
 }
 
-/** Parses a JSON object body, refusing anything larger than `maxBytes`. */
-export async function readJsonBody(request, maxBytes = 16 * 1024) {
+/** Reads the raw body, or returns null once it passes `maxBytes`. */
+async function readLimitedBody(request, maxBytes) {
   if (Number(request.headers.get("content-length")) > maxBytes) return null;
   if (!request.body) return null;
 
@@ -82,9 +82,42 @@ export async function readJsonBody(request, maxBytes = 16 * 1024) {
     }
     chunks.push(value);
   }
+  return Buffer.concat(chunks);
+}
+
+/**
+ * Parses a multipart form upload, refusing anything larger than `maxBytes`.
+ * Returns a plain object: text fields as strings, files as File objects.
+ */
+export async function readMultipartBody(request, maxBytes) {
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().startsWith("multipart/form-data")) return null;
+
+  const raw = await readLimitedBody(request, maxBytes);
+  if (!raw) return null;
 
   try {
-    const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    const form = await new Response(raw, {
+      headers: { "content-type": contentType },
+    }).formData();
+    const body = {};
+    for (const [key, value] of form.entries()) {
+      // Only the first value of a repeated field counts.
+      if (!(key in body)) body[key] = value;
+    }
+    return body;
+  } catch {
+    return null;
+  }
+}
+
+/** Parses a JSON object body, refusing anything larger than `maxBytes`. */
+export async function readJsonBody(request, maxBytes = 16 * 1024) {
+  const raw = await readLimitedBody(request, maxBytes);
+  if (!raw) return null;
+
+  try {
+    const body = JSON.parse(raw.toString("utf8"));
     return body && typeof body === "object" && !Array.isArray(body)
       ? body
       : null;

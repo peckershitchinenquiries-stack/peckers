@@ -165,6 +165,8 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   --font-neuzeit: var(--font-neuzeit);
   --font-peakers: var(--font-peakers);
   --color-peckers-yellow: #F2DF0D;
+  /* The gold used on The Journey page; also the careers pages and hiring bar. */
+  --color-peckers-gold: #FFD700;
   --color-peckers-red: #EF4444;
 }
 

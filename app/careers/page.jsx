@@ -2,7 +2,8 @@ import React from "react";
 import CareersLandingPage from "./CareersLandingPage";
 import CrewPage from "./CrewPage";
 import RolesWithPeckers from "./RolesWithPeckers";
-import ApplyDetailsPage from "./ApplyDetailsPage";
+import OpenRoles from "./OpenRoles";
+import JobApplicationForm from "./JobApplicationForm";
 import { sanityFetch } from "../../sanity/lib/live";
 import { buildPageMetadata } from "../lib/seo";
 
@@ -11,7 +12,7 @@ export async function generateMetadata({ searchParams }) {
         searchParams,
         title: "Peckers Careers | Join the Crew",
         description:
-            "Looking for a career in food? Join the Peckers crew in Hertfordshire. Explore our kitchen and front-of-house roles and apply today.",
+            "Join the Peckers crew in Hertfordshire. We're hiring an Area Manager, General Managers and Assistant Managers for our new shops. Apply today.",
         keywords: [
             "Peckers careers",
             "chicken restaurant jobs",
@@ -19,6 +20,9 @@ export async function generateMetadata({ searchParams }) {
             "kitchen jobs Hitchin",
             "front of house jobs Hertfordshire",
             "Peckers crew",
+            "restaurant manager jobs Hertfordshire",
+            "general manager jobs Welwyn Garden City",
+            "assistant manager jobs Hertford",
             "hospitality jobs UK",
             "restaurant careers",
         ],
@@ -65,7 +69,13 @@ export default async function CareersPage() {
         <div id="main-content">
             <CareersLandingPage initialData={careersData} />
             {/* <RolesWithPeckers initialData={careersData} /> */}
-            <ApplyDetailsPage initialData={careersData} />
+            <OpenRoles />
+            <div id="apply" className="scroll-mt-24">
+                <JobApplicationForm
+                    title={careersData?.applyTitle || "INTERESTED?"}
+                    subtitle={careersData?.applySubtitle || "Let’s do this."}
+                />
+            </div>
         </div>
     );
 }
